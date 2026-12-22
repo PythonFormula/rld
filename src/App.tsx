@@ -48,14 +48,22 @@ function EventLocalTime(event: LaunchEvent, launch: Launch): string {
   return event.getTime(launch).toLocaleString(undefined);
 }
 
-function EventTimeAt(event: LaunchEvent, launch: Launch, timezone: string) {
-  return event.getTime(launch, true).toLocaleString("en-US", {
+function TimeAtTz(time: Date, timezone: string): string {
+  return time.toLocaleString("en-US", {
     timeZone: timezone,
     weekday: "short",
     hour: "numeric",
     minute: "2-digit",
     second: "2-digit",
   });
+}
+
+function EventTimeAt(
+  event: LaunchEvent,
+  launch: Launch,
+  timezone: string,
+): string {
+  return TimeAtTz(event.getTime(launch, true), timezone);
 }
 
 function App() {
@@ -104,11 +112,14 @@ function App() {
             {launch == null ? "--:--:--" : Timer(launch.getTime())}
           </h1>
         </div>
-        {launch?.holdStarted ? (
-          <p className="text-center">{`Holding for: ${NumToTOffset(Date.now() - launch.holdStarted.getTime(), "", false, true)}`}</p>
-        ) : (
-          <></>
-        )}
+        <div className="d-flex justify-content-center gap-3">
+          {launch?.holdStarted ? (
+            <p className="text-center">{`Holding for: ${NumToTOffset(Date.now() - launch.holdStarted.getTime(), "", false, true)}`}</p>
+          ) : (
+            <></>
+          )}
+          <p>{`Launch site time: ${launch ? TimeAtTz(new Date(), launch.tzLong) : "Unknown"}`}</p>
+        </div>
         <div className="row justify-content-center">
           <div className="input-group w-auto">
             <button
