@@ -41,20 +41,15 @@ function TimerToEvent(
   includeSign: boolean = true,
   letterSeparators: boolean = false,
 ): string {
-  return Timer(
-    new Date(launch.getTime().getTime() + event.time),
-    leadChar,
-    includeSign,
-    letterSeparators,
-  );
+  return Timer(event.getTime(launch), leadChar, includeSign, letterSeparators);
 }
 
 function EventLocalTime(event: LaunchEvent, launch: Launch): string {
-  return new Date(launch.time.getTime() + event.time).toLocaleString(undefined);
+  return event.getTime(launch).toLocaleString(undefined);
 }
 
 function EventTimeAt(event: LaunchEvent, launch: Launch, timezone: string) {
-  return new Date(launch.time.getTime() + event.time).toLocaleString("en-US", {
+  return event.getTime(launch).toLocaleString("en-US", {
     timeZone: timezone,
     weekday: "short",
     hour: "numeric",
@@ -64,7 +59,7 @@ function EventTimeAt(event: LaunchEvent, launch: Launch, timezone: string) {
 }
 
 function HasPassed(event: LaunchEvent, launch: Launch): boolean {
-  return launch.getTime().getTime() + event.time < new Date().getTime();
+  return event.getTime(launch).getTime() < Date.now();
 }
 
 function App() {
@@ -216,7 +211,10 @@ function App() {
                 <></>
               ) : (
                 launch.timeline
-                  .toSorted((a, b) => a.time - b.time)
+                  .toSorted(
+                    (a, b) =>
+                      a.getTime(launch).getTime() - b.getTime(launch).getTime(),
+                  )
                   .map((e, i) => (
                     <tr
                       className={
@@ -226,7 +224,12 @@ function App() {
                       }
                       onClick={() => setSelected(e)}
                     >
-                      <td>{NumToTOffset(e.time)}</td>
+                      <td>
+                        {NumToTOffset(
+                          e.getTime(launch).getTime() -
+                            launch.getTime().getTime(),
+                        )}
+                      </td>
                       <td>{e.name}</td>
                       <td>{TimerToEvent(e, launch)}</td>
                       <td>{EventLocalTime(e, launch)}</td>
@@ -259,9 +262,9 @@ function App() {
             <></>
           ) : (
             <>
-              <code
-                ref={copyRef}
-              >{`${selected.name} @${NumToTOffset(selected.time)} (${HasPassed(selected, launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false, true)}${HasPassed(selected, launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
+              <code ref={copyRef}>{`${selected.name} @${NumToTOffset(
+                selected.getTime(launch).getTime() - launch.getTime().getTime(),
+              )} (${HasPassed(selected, launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false, true)}${HasPassed(selected, launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
               <button
                 type="button"
                 className="btn btn-sm btn-outline-secondary"

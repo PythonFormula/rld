@@ -14,10 +14,21 @@ interface LaunchFile {
 
 export class LaunchEvent {
   name!: string;
-  time!: number;
-  constructor(name: string, time: number) {
+  relTime?: number;
+  staticTime?: Date;
+  constructor(name: string, relTime?: number, staticTime?: Date) {
     this.name = name;
-    this.time = time;
+    this.relTime = relTime;
+    this.staticTime = staticTime;
+  }
+  getTime(launch: Launch): Date {
+    if (this.staticTime != null) {
+      return this.staticTime;
+    } else if (this.relTime != null) {
+      return new Date(launch.getTime().getTime() + this.relTime);
+    } else {
+      throw Error("Event has neither time");
+    }
   }
 }
 
@@ -61,9 +72,8 @@ export class Launch {
       (e) =>
         new LaunchEvent(
           e.name,
-          e.is_relative
-            ? parseTOffset(e.time) * 1000
-            : new Date(e.time).getTime() - this.time.getTime(),
+          e.is_relative ? parseTOffset(e.time) * 1000 : undefined,
+          e.is_relative ? undefined : new Date(e.time),
         ),
     );
     this.delayOffset = 0;
@@ -101,8 +111,10 @@ export class Launch {
 
   nextEventIndex() {
     let i = 0;
-    for (const e of this.timeline.toSorted((a, b) => a.time - b.time)) {
-      if (this.getTime().getTime() + e.time > Date.now()) {
+    for (const e of this.timeline.toSorted(
+      (a, b) => a.getTime(this).getTime() - b.getTime(this).getTime(),
+    )) {
+      if (e.getTime(this).getTime() > Date.now()) {
         return i;
       }
       i++;
