@@ -86,7 +86,21 @@ function App() {
     <>
       <div className="container">
         <div className="row">
-          <h1 style={{ fontSize: "8rem" }} className="text-center">
+          <h1
+            style={{ fontSize: "8rem", lineHeight: 1 }}
+            className="d-flex justify-content-center align-items-center gap-3"
+          >
+            {launch?.holdStarted && (
+              <i
+                className="bi bi-pause-circle-fill"
+                style={{
+                  fontSize: "0.5em",
+                  lineHeight: 1,
+                  position: "relative",
+                  top: "0.2em",
+                }}
+              ></i>
+            )}
             {launch == null ? "--:--:--" : Timer(launch.getTime())}
           </h1>
         </div>
