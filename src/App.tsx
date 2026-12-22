@@ -90,6 +90,20 @@ function App() {
     setTimeout(() => setCopied(false), 1500);
   };
 
+  function EventRow(event: LaunchEvent, launch: Launch, highlight: boolean) {
+    return (
+      <tr
+        className={highlight ? "theme-inverse" : undefined}
+        onClick={() => setSelected(event)}
+      >
+        <td>{NumToTOffset(event.getRelTime(launch))}</td>
+        <td>{event.name}</td>
+        <td>{TimerToEvent(event, launch)}</td>
+        <td>{EventLocalTime(event, launch)}</td>
+      </tr>
+    );
+  }
+
   return (
     <>
       <div className="container">
@@ -236,26 +250,37 @@ function App() {
               {launch == null ? (
                 <></>
               ) : (
-                launch.timeline
-                  .toSorted(
-                    (a, b) =>
-                      a.getTime(launch).getTime() - b.getTime(launch).getTime(),
-                  )
-                  .map((e, i) => (
-                    <tr
-                      className={
-                        i === launch.nextEventIndex()
-                          ? "theme-inverse"
-                          : undefined
-                      }
-                      onClick={() => setSelected(e)}
-                    >
-                      <td>{NumToTOffset(e.getRelTime(launch))}</td>
-                      <td>{e.name}</td>
-                      <td>{TimerToEvent(e, launch)}</td>
-                      <td>{EventLocalTime(e, launch)}</td>
-                    </tr>
-                  ))
+                <>
+                  {launch
+                    .nearbyEvents()
+                    .toSorted(
+                      (a, b) =>
+                        a.getTime(launch).getTime() -
+                        b.getTime(launch).getTime(),
+                    )
+                    .map((e, i) =>
+                      EventRow(
+                        e,
+                        launch,
+                        i === launch.nextEventIndex(launch.nearbyEvents()),
+                      ),
+                    )}
+                  <tr style={{ height: "50px" }}>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  {launch.timeline
+                    .toSorted(
+                      (a, b) =>
+                        a.getTime(launch).getTime() -
+                        b.getTime(launch).getTime(),
+                    )
+                    .map((e, i) =>
+                      EventRow(e, launch, i === launch.nextEventIndex()),
+                    )}
+                </>
               )}
             </tbody>
           </table>

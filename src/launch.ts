@@ -125,9 +125,9 @@ export class Launch {
     }
   }
 
-  nextEventIndex() {
+  nextEventIndex(events: LaunchEvent[] = this.timeline) {
     let i = 0;
-    for (const e of this.timeline.toSorted(
+    for (const e of events.toSorted(
       (a, b) => a.getTime(this).getTime() - b.getTime(this).getTime(),
     )) {
       if (e.getTime(this).getTime() > Date.now()) {
@@ -135,6 +135,15 @@ export class Launch {
       }
       i++;
     }
+  }
+
+  nearbyEvents(): LaunchEvent[] {
+    const start = Math.max(0, (this.nextEventIndex() ?? 0) - 1);
+    const end = Math.min(
+      this.timeline.length,
+      (this.nextEventIndex() ?? this.timeline.length) + 3,
+    );
+    return this.timeline.slice(start, end);
   }
 
   hasPassed() {
