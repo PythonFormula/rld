@@ -139,7 +139,7 @@ function App() {
             <button
               type="button"
               className="btn-solid"
-              disabled={launch == null || launch.hasPassed()}
+              disabled={launch == null}
               onClick={() => launch!.toggleHold()}
             >
               Hold
@@ -147,7 +147,7 @@ function App() {
             <button
               type="button"
               className="btn-solid"
-              disabled={altLaunch == null || launch?.hasPassed()}
+              disabled={altLaunch == null}
               onClick={() => {
                 const p = document.getElementById(
                   "launch-file-input",
