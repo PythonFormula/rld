@@ -50,22 +50,17 @@ function TimerToEvent(
 }
 
 function EventLocalTime(event: LaunchEvent, launch: Launch): string {
-  return new Date(launch.getTime().getTime() + event.time).toLocaleString(
-    undefined,
-  );
+  return new Date(launch.time.getTime() + event.time).toLocaleString(undefined);
 }
 
 function EventTimeAt(event: LaunchEvent, launch: Launch, timezone: string) {
-  return new Date(launch.getTime().getTime() + event.time).toLocaleString(
-    "en-US",
-    {
-      timeZone: timezone,
-      weekday: "short",
-      hour: "numeric",
-      minute: "2-digit",
-      second: "2-digit",
-    },
-  );
+  return new Date(launch.time.getTime() + event.time).toLocaleString("en-US", {
+    timeZone: timezone,
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+  });
 }
 
 function HasPassed(event: LaunchEvent, launch: Launch): boolean {
