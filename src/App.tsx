@@ -16,11 +16,40 @@ function Timer(time: Date, leadChar: string = "T"): string {
   return NumToTOffset(launch < now ? diff : -diff, leadChar);
 }
 
+function TimerToEvent(
+  event: LaunchEvent,
+  launch: Launch,
+  leadChar: string = "",
+): string {
+  return Timer(new Date(launch.getTime().getTime() + event.time), leadChar);
+}
+
+function EventLocalTime(event: LaunchEvent, launch: Launch): string {
+  return new Date(launch.getTime().getTime() + event.time).toLocaleString(
+    undefined,
+  );
+}
+
+function EventTimeAt(event: LaunchEvent, launch: Launch, timezone: string) {
+  return new Date(launch.getTime().getTime() + event.time).toLocaleString(
+    "en-US",
+    {
+      timeZone: timezone,
+      weekday: "short",
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit",
+    },
+  );
+}
+
 function App() {
   const [launch, setLaunch] = useState<Launch | null>(null);
   const [altLaunch, setAltLaunch] = useState<Launch | null>(null);
   const [selected, setSelected] = useState<LaunchEvent[][number] | null>(null);
+  const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const copyRef = useRef<HTMLElement>(null);
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -31,6 +60,12 @@ function App() {
   useEffect(() => {
     if (selected) dialogRef.current?.showModal();
   }, [selected]);
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(copyRef.current?.textContent ?? "");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
 
   return (
     <>
@@ -167,14 +202,8 @@ function App() {
                   >
                     <td>{NumToTOffset(e.time)}</td>
                     <td>{e.name}</td>
-                    <td>
-                      {Timer(new Date(launch.getTime().getTime() + e.time), "")}
-                    </td>
-                    <td>
-                      {new Date(
-                        launch.getTime().getTime() + e.time,
-                      ).toLocaleString(undefined)}
-                    </td>
+                    <td>{TimerToEvent(e, launch)}</td>
+                    <td>{EventLocalTime(e, launch)}</td>
                   </tr>
                 ))
               )}
@@ -204,13 +233,21 @@ function App() {
             <></>
           ) : (
             <>
-              <p>{`${NumToTOffset(selected.time)} / ${Timer(
-                new Date(launch.getTime().getTime() + selected.time),
-                "",
-              )}`}</p>
-              <p>{`Local: ${new Date(
-                launch.getTime().getTime() + selected.time,
-              ).toLocaleString()}`}</p>
+              <p>{`${NumToTOffset(selected.time)} / ${TimerToEvent(selected, launch)}`}</p>
+              <p>{`Local: ${EventLocalTime(selected, launch)}`}</p>
+              <code
+                ref={copyRef}
+              >{`${selected.name} @${NumToTOffset(selected.time)} (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary"
+                aria-label="Copy to clipboard"
+                onClick={copy}
+              >
+                <i
+                  className={`bi ${copied ? "bi-clipboard-check" : "bi-clipboard"}`}
+                ></i>
+              </button>
             </>
           )}
         </div>
