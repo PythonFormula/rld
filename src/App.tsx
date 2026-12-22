@@ -220,21 +220,23 @@ function App() {
               {launch == null ? (
                 <></>
               ) : (
-                launch.timeline.map((e, i) => (
-                  <tr
-                    className={
-                      i === launch.nextEventIndex()
-                        ? "theme-inverse"
-                        : undefined
-                    }
-                    onClick={() => setSelected(e)}
-                  >
-                    <td>{NumToTOffset(e.time)}</td>
-                    <td>{e.name}</td>
-                    <td>{TimerToEvent(e, launch)}</td>
-                    <td>{EventLocalTime(e, launch)}</td>
-                  </tr>
-                ))
+                launch.timeline
+                  .toSorted((a, b) => a.time - b.time)
+                  .map((e, i) => (
+                    <tr
+                      className={
+                        i === launch.nextEventIndex()
+                          ? "theme-inverse"
+                          : undefined
+                      }
+                      onClick={() => setSelected(e)}
+                    >
+                      <td>{NumToTOffset(e.time)}</td>
+                      <td>{e.name}</td>
+                      <td>{TimerToEvent(e, launch)}</td>
+                      <td>{EventLocalTime(e, launch)}</td>
+                    </tr>
+                  ))
               )}
             </tbody>
           </table>
