@@ -147,7 +147,7 @@ function App() {
             <button
               type="button"
               className="btn-solid"
-              disabled={altLaunch == null}
+              disabled={altLaunch == null || launch?.hasPassed()}
               onClick={() => {
                 const p = document.getElementById(
                   "launch-file-input",
