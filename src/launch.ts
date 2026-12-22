@@ -99,7 +99,7 @@ export class Launch {
 
   nextEventIndex() {
     let i = 0;
-    for (const e of this.timeline) {
+    for (const e of this.timeline.toSorted((a, b) => a.time - b.time)) {
       if (this.getTime().getTime() + e.time > Date.now()) {
         return i;
       }
