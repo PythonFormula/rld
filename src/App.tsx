@@ -1,27 +1,43 @@
 import { useEffect, useState, useRef } from "react";
 import { Launch, LaunchEvent } from "./launch";
 
-function NumToTOffset(num: number, leadChar: string = "T"): string {
-  const sign = num >= 0 ? "+" : "-";
+function NumToTOffset(
+  num: number,
+  leadChar: string = "T",
+  includeSign: boolean = true,
+): string {
+  let sign = "";
+  if (includeSign) {
+    sign = num >= 0 ? "+" : "-";
+  }
   num = Math.abs(num);
   const seconds = Math.floor(num / 1000);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${leadChar}${sign}${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
 }
 
-function Timer(time: Date, leadChar: string = "T"): string {
+function Timer(
+  time: Date,
+  leadChar: string = "T",
+  includeSign: boolean = true,
+): string {
   const now = new Date().getTime();
   const launch = time.getTime();
   const diff = Math.abs(now - launch);
-  return NumToTOffset(launch < now ? diff : -diff, leadChar);
+  return NumToTOffset(launch < now ? diff : -diff, leadChar, includeSign);
 }
 
 function TimerToEvent(
   event: LaunchEvent,
   launch: Launch,
   leadChar: string = "",
+  includeSign: boolean = true,
 ): string {
-  return Timer(new Date(launch.getTime().getTime() + event.time), leadChar);
+  return Timer(
+    new Date(launch.getTime().getTime() + event.time),
+    leadChar,
+    includeSign,
+  );
 }
 
 function EventLocalTime(event: LaunchEvent, launch: Launch): string {
@@ -41,6 +57,10 @@ function EventTimeAt(event: LaunchEvent, launch: Launch, timezone: string) {
       second: "2-digit",
     },
   );
+}
+
+function HasPassed(event: LaunchEvent, launch: Launch): boolean {
+  return launch.getTime().getTime() + event.time < new Date().getTime();
 }
 
 function App() {
@@ -233,11 +253,9 @@ function App() {
             <></>
           ) : (
             <>
-              <p>{`${NumToTOffset(selected.time)} / ${TimerToEvent(selected, launch)}`}</p>
-              <p>{`Local: ${EventLocalTime(selected, launch)}`}</p>
               <code
                 ref={copyRef}
-              >{`${selected.name} @${NumToTOffset(selected.time)} (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
+              >{`${selected.name} @${NumToTOffset(selected.time)} (${HasPassed(selected, launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false)}${HasPassed(selected, launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
               <button
                 type="button"
                 className="btn btn-sm btn-outline-secondary"
