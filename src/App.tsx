@@ -274,7 +274,7 @@ function App() {
             <>
               <code
                 ref={copyRef}
-              >{`${selected.name} @${NumToTOffset(selected.getRelTime(launch))} (${selected.hasPassed(launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false, true)}${selected.hasPassed(launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
+              >{`${selected.name} @${NumToTOffset(selected.getRelTime(launch))} (${selected.hasPassed(launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false, true)}${selected.hasPassed(launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, launch.tzLong)} ${launch.tzShort})`}</code>
               <button
                 type="button"
                 className="btn btn-sm btn-outline-secondary"

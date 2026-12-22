@@ -9,6 +9,8 @@ interface LaunchFileEvent {
 interface LaunchFile {
   mission_name: string;
   launch_time: string;
+  tz_short: string;
+  tz_long: string;
   timeline: LaunchFileEvent[];
 }
 
@@ -70,12 +72,16 @@ export class Launch {
   timeline!: LaunchEvent[];
   holdStarted?: Date;
   delayOffset!: number;
+  tzShort: string;
+  tzLong: string;
 
   constructor(fileContent: string) {
     const parsed: LaunchFile = parse(fileContent);
     this.name = parsed.mission_name;
     this.time = new Date(parsed.launch_time);
     this.originalTime = new Date(parsed.launch_time);
+    this.tzShort = parsed.tz_short;
+    this.tzLong = parsed.tz_long;
     this.timeline = parsed.timeline.map(
       (e) =>
         new LaunchEvent(
