@@ -5,6 +5,7 @@ function NumToTOffset(
   num: number,
   leadChar: string = "T",
   includeSign: boolean = true,
+  letterSeparators: boolean = false,
 ): string {
   let sign = "";
   if (includeSign) {
@@ -13,18 +14,24 @@ function NumToTOffset(
   num = Math.abs(num);
   const seconds = Math.floor(num / 1000);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${leadChar}${sign}${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
+  return `${leadChar}${sign}${pad(Math.floor(seconds / 3600))}${letterSeparators ? "h " : ":"}${pad(Math.floor((seconds % 3600) / 60))}${letterSeparators ? "m " : ":"}${pad(seconds % 60)}${letterSeparators ? "s" : ""}`;
 }
 
 function Timer(
   time: Date,
   leadChar: string = "T",
   includeSign: boolean = true,
+  letterSeparators: boolean = false,
 ): string {
   const now = new Date().getTime();
   const launch = time.getTime();
   const diff = Math.abs(now - launch);
-  return NumToTOffset(launch < now ? diff : -diff, leadChar, includeSign);
+  return NumToTOffset(
+    launch < now ? diff : -diff,
+    leadChar,
+    includeSign,
+    letterSeparators,
+  );
 }
 
 function TimerToEvent(
@@ -32,11 +39,13 @@ function TimerToEvent(
   launch: Launch,
   leadChar: string = "",
   includeSign: boolean = true,
+  letterSeparators: boolean = false,
 ): string {
   return Timer(
     new Date(launch.getTime().getTime() + event.time),
     leadChar,
     includeSign,
+    letterSeparators,
   );
 }
 
@@ -255,7 +264,7 @@ function App() {
             <>
               <code
                 ref={copyRef}
-              >{`${selected.name} @${NumToTOffset(selected.time)} (${HasPassed(selected, launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false)}${HasPassed(selected, launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
+              >{`${selected.name} @${NumToTOffset(selected.time)} (${HasPassed(selected, launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false, true)}${HasPassed(selected, launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
               <button
                 type="button"
                 className="btn btn-sm btn-outline-secondary"
