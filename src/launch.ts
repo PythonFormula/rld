@@ -30,6 +30,12 @@ export class LaunchEvent {
       throw Error("Event has neither time");
     }
   }
+  getRelTime(launch: Launch): number {
+    return this.getTime(launch).getTime() - launch.getTime().getTime();
+  }
+  hasPassed(launch: Launch): boolean {
+    return this.getTime(launch).getTime() < Date.now();
+  }
 }
 
 function parseTOffset(text: string): number {

@@ -58,10 +58,6 @@ function EventTimeAt(event: LaunchEvent, launch: Launch, timezone: string) {
   });
 }
 
-function HasPassed(event: LaunchEvent, launch: Launch): boolean {
-  return event.getTime(launch).getTime() < Date.now();
-}
-
 function App() {
   const [launch, setLaunch] = useState<Launch | null>(null);
   const [altLaunch, setAltLaunch] = useState<Launch | null>(null);
@@ -224,12 +220,7 @@ function App() {
                       }
                       onClick={() => setSelected(e)}
                     >
-                      <td>
-                        {NumToTOffset(
-                          e.getTime(launch).getTime() -
-                            launch.getTime().getTime(),
-                        )}
-                      </td>
+                      <td>{NumToTOffset(e.getRelTime(launch))}</td>
                       <td>{e.name}</td>
                       <td>{TimerToEvent(e, launch)}</td>
                       <td>{EventLocalTime(e, launch)}</td>
@@ -262,9 +253,9 @@ function App() {
             <></>
           ) : (
             <>
-              <code ref={copyRef}>{`${selected.name} @${NumToTOffset(
-                selected.getTime(launch).getTime() - launch.getTime().getTime(),
-              )} (${HasPassed(selected, launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false, true)}${HasPassed(selected, launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
+              <code
+                ref={copyRef}
+              >{`${selected.name} @${NumToTOffset(selected.getRelTime(launch))} (${selected.hasPassed(launch) ? "" : "in "}${TimerToEvent(selected, launch, "", false, true)}${selected.hasPassed(launch) ? " ago" : ""}) (${EventTimeAt(selected, launch, "America/Chicago")} CST)`}</code>
               <button
                 type="button"
                 className="btn btn-sm btn-outline-secondary"
