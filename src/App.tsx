@@ -49,7 +49,7 @@ function EventLocalTime(event: LaunchEvent, launch: Launch): string {
 }
 
 function EventTimeAt(event: LaunchEvent, launch: Launch, timezone: string) {
-  return event.getTime(launch).toLocaleString("en-US", {
+  return event.getTime(launch, true).toLocaleString("en-US", {
     timeZone: timezone,
     weekday: "short",
     hour: "numeric",

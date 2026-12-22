@@ -21,11 +21,13 @@ export class LaunchEvent {
     this.relTime = relTime;
     this.staticTime = staticTime;
   }
-  getTime(launch: Launch): Date {
+  getTime(launch: Launch, ignoreDelayOffset: boolean = false): Date {
     if (this.staticTime != null) {
       return this.staticTime;
     } else if (this.relTime != null) {
-      return new Date(launch.getTime().getTime() + this.relTime);
+      return new Date(
+        launch.getTime(ignoreDelayOffset).getTime() + this.relTime,
+      );
     } else {
       throw Error("Event has neither time");
     }
@@ -94,9 +96,11 @@ export class Launch {
     }
   }
 
-  getTime() {
+  getTime(ignoreDelayOffset: boolean = false) {
     if (this.holdStarted == null) {
-      return new Date(this.time.getTime() + this.delayOffset * 1000);
+      return new Date(
+        this.time.getTime() + (ignoreDelayOffset ? 0 : this.delayOffset * 1000),
+      );
     }
     return new Date(
       this.time.getTime() +
