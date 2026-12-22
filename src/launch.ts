@@ -70,7 +70,9 @@ export class Launch {
   }
 
   recycle(t: number = 60) {
-    this.time = new Date(new Date().getTime() + 1000 * t);
+    this.time = new Date(
+      new Date().getTime() + 1000 * t - 1000 * this.delayOffset,
+    );
     if (this.holdStarted != null) {
       this.holdStarted = new Date();
     }
@@ -92,7 +94,7 @@ export class Launch {
     if (this.holdStarted == null) {
       this.holdStarted = new Date();
     } else {
-      this.time = this.getTime();
+      this.time = new Date(this.getTime().getTime() - 1000 * this.delayOffset);
       this.holdStarted = undefined;
     }
   }
