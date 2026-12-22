@@ -90,6 +90,11 @@ function App() {
             {launch == null ? "--:--:--" : Timer(launch.getTime())}
           </h1>
         </div>
+        {launch?.holdStarted ? (
+          <p className="text-center">{`Holding for: ${NumToTOffset(Date.now() - launch.holdStarted.getTime(), "", false, true)}`}</p>
+        ) : (
+          <></>
+        )}
         <div className="row justify-content-center">
           <div className="input-group w-auto">
             <button
