@@ -136,4 +136,8 @@ export class Launch {
       i++;
     }
   }
+
+  hasPassed() {
+    return this.getTime().getTime() < Date.now();
+  }
 }

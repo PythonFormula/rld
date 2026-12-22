@@ -125,7 +125,7 @@ function App() {
             <button
               type="button"
               className="btn-solid"
-              disabled={launch == null}
+              disabled={launch == null || launch.hasPassed()}
               onClick={() => launch!.toggleHold()}
             >
               Hold
