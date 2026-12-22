@@ -93,7 +93,7 @@ export class Launch {
   nextEventIndex() {
     let i = 0;
     for (const e of this.timeline) {
-      if (new Date(this.time.getTime() + e.time) > new Date()) {
+      if (this.getTime().getTime() + e.time > Date.now()) {
         return i;
       }
       i++;
