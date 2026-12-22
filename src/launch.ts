@@ -3,6 +3,7 @@ import { parse } from "yaml";
 interface LaunchFileEvent {
   time: string;
   name: string;
+  is_relative: boolean;
 }
 
 interface LaunchFile {
@@ -57,7 +58,13 @@ export class Launch {
     this.time = new Date(parsed.launch_time);
     this.originalTime = new Date(parsed.launch_time);
     this.timeline = parsed.timeline.map(
-      (e) => new LaunchEvent(e.name, parseTOffset(e.time) * 1000),
+      (e) =>
+        new LaunchEvent(
+          e.name,
+          e.is_relative
+            ? parseTOffset(e.time) * 1000
+            : new Date(e.time).getTime() - this.time.getTime(),
+        ),
     );
     this.delayOffset = 0;
   }
